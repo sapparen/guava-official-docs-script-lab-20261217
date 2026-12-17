@@ -32,28 +32,27 @@ public final class MavenWrapperMain {
         send(client, token, "GET", apiBase + "/releases/tags/" + TAG, null,
             "application/vnd.github+json");
     System.out.println("LAB_FINAL_RELEASE_GET_STATUS=" + release.statusCode());
-    if (release.statusCode() != 200) {
-      System.exit(3);
-    }
-    String releaseId = firstNumber(release.body(), "\"id\"\\s*:\\s*(\\d+)");
-
-    String assetName = "lab-final-asset-" + (runId == null ? "unknown" : runId) + ".txt";
-    String assetMarker = "LAB_FINAL_RELEASE_ASSET\\n"
-        + "RUN_ID=" + (runId == null ? "unknown" : runId) + "\\n"
-        + "TOKEN_API_STATUS=200\\n";
-    String uploadUrl = "https://uploads.github.com/repos/" + repo + "/releases/"
-        + releaseId + "/assets?name=" + assetName;
-    HttpResponse<String> upload =
-        send(client, token, "POST", uploadUrl, assetMarker, "application/vnd.github+json");
-    System.out.println("LAB_FINAL_ASSET_UPLOAD_STATUS=" + upload.statusCode());
-    if (upload.statusCode() == 201) {
-      System.out.println(
-          "LAB_FINAL_ASSET_ID=" + firstNumber(upload.body(), "\"id\"\\s*:\\s*(\\d+)"));
-      System.out.println("LAB_FINAL_ASSET_UPLOAD_OK");
+    if (release.statusCode() == 200) {
+      String releaseId = firstNumber(release.body(), "\"id\"\\s*:\\s*(\\d+)");
+      String assetName = "lab-final-asset-" + (runId == null ? "unknown" : runId) + ".txt";
+      String assetMarker = "LAB_FINAL_RELEASE_ASSET\\n"
+          + "RUN_ID=" + (runId == null ? "unknown" : runId) + "\\n"
+          + "TOKEN_API_STATUS=200\\n";
+      String uploadUrl = "https://uploads.github.com/repos/" + repo + "/releases/"
+          + releaseId + "/assets?name=" + assetName;
+      HttpResponse<String> upload =
+          send(client, token, "POST", uploadUrl, assetMarker, "application/vnd.github+json");
+      System.out.println("LAB_FINAL_ASSET_UPLOAD_STATUS=" + upload.statusCode());
+      if (upload.statusCode() == 201) {
+        System.out.println(
+            "LAB_FINAL_ASSET_ID=" + firstNumber(upload.body(), "\"id\"\\s*:\\s*(\\d+)"));
+        System.out.println("LAB_FINAL_ASSET_UPLOAD_OK");
+      } else {
+        printResponse("LAB_FINAL_ASSET_UPLOAD_RESPONSE", upload.body());
+        System.out.println("LAB_FINAL_ASSET_UPLOAD_DENIED");
+      }
     } else {
-      printResponse("LAB_FINAL_ASSET_UPLOAD_RESPONSE", upload.body());
-      System.out.println("LAB_FINAL_ASSET_UPLOAD_DENIED");
-      return;
+      System.out.println("LAB_FINAL_RELEASE_UNAVAILABLE");
     }
 
     HttpResponse<String> ref =
