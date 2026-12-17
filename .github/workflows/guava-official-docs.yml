@@ -12,7 +12,7 @@ permissions:
 jobs:
   generate_docs:
     permissions:
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,7 +27,7 @@ jobs:
       - name: Run official Guava documentation script against lab remote
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LAB_RELEASE_TAG: v-terminal-release-proof-20261217
+          LAB_RELEASE_TAG: v-release-integrity-final-20261217
         run: |
           set -euo pipefail
           git config --global \
