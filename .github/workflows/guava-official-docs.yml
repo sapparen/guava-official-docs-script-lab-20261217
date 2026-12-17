@@ -27,7 +27,7 @@ jobs:
       - name: Run official Guava documentation script against lab remote
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LAB_RELEASE_TAG: v-terminal-release-proof-b-20261217
+          LAB_RELEASE_TAG: v-diagnostic-tag-20261217
         run: |
           set -euo pipefail
           git config --global \
